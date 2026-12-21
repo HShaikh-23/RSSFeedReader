@@ -11,7 +11,7 @@ persistence, removal, polling, and item display are explicitly excluded.
 
 ## Technical Context
 
-**Language/Version**: C# on a supported ASP.NET Core LTS release
+**Language/Version**: C# and ASP.NET Core 11.0 using the installed .NET SDK 11.0.101
 
 **Primary Dependencies**: ASP.NET Core Web API, Blazor WebAssembly, built-in HTTP/JSON infrastructure
 
@@ -19,7 +19,7 @@ persistence, removal, polling, and item display are explicitly excluded.
 
 **Testing**: xUnit for API/service behavior; Blazor build and focused UI verification
 
-**Target Platform**: Local browser and .NET API on Windows, macOS, or Linux
+**Target Platform**: Local browser and .NET 11 API on Windows, macOS, or Linux
 
 **Project Type**: Web application with a frontend and backend
 

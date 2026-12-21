@@ -1,0 +1,86 @@
+@page "/"
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+<PageTitle>Subscriptions</PageTitle>
+
+<h1>Subscriptions</h1>
+
+<form @onsubmit="AddSubscriptionAsync" @onsubmit:preventDefault>
+    <label for="feed-url">Feed URL</label>
+    <input id="feed-url" @bind="_url" inputmode="url" />
+    <button type="submit">Add subscription</button>
+</form>
+
+@if (_errorMessage is not null)
+{
+    <p role="alert">@_errorMessage</p>
+}
+
+<h2>Your feeds</h2>
+
+@if (_subscriptions.Count == 0)
+{
+    <p>No subscriptions yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var subscription in _subscriptions)
+        {
+            <li @key="subscription.Id">@subscription.Url</li>
+        }
+    </ul>
+}
+
+@code {
+    private readonly List<SubscriptionResponse> _subscriptions = [];
+    private string _url = string.Empty;
+    private string? _errorMessage;
+
+    private async Task AddSubscriptionAsync()
+    {
+        _errorMessage = null;
+
+        if (string.IsNullOrWhiteSpace(_url))
+        {
+            _errorMessage = "Enter a feed URL.";
+            return;
+        }
+
+        try
+        {
+            using var response = await Http.PostAsJsonAsync(
+                "api/subscriptions",
+                new AddSubscriptionRequest(_url));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _errorMessage = "The subscription could not be added.";
+                return;
+            }
+
+            var subscription = await response.Content.ReadFromJsonAsync<SubscriptionResponse>();
+            if (subscription is null)
+            {
+                _errorMessage = "The server returned an empty subscription.";
+                return;
+            }
+
+            _subscriptions.Add(subscription);
+            _url = string.Empty;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Could not connect to the subscription service.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            _errorMessage = "The subscription service returned an invalid response.";
+        }
+    }
+
+    private sealed record AddSubscriptionRequest(string Url);
+
+    private sealed record SubscriptionResponse(int Id, string Url, int Position);
+}

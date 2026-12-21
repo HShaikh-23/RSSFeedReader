@@ -1,0 +1,15 @@
+# .NET build output
+**/bin/
+**/obj/
+*.user
+*.suo
+packages/
+
+# IDE and local environment files
+.vs/
+.idea/
+.vscode/
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
